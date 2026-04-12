@@ -13,8 +13,6 @@ var fondo,
   text9,
   personaje,
   personaje2,
-  personaje3,
-  personaje4,
   boton,
   fondo2,
   arriba,
@@ -22,7 +20,8 @@ var fondo,
   fondo3,
   monedas = 0,
   kills = 0,
-  velocidad = 2;
+  velocidad = 2,
+  jugadorActivo = 1;
 
 var PrimerEdo = {
   preload: function () {
@@ -36,8 +35,8 @@ var PrimerEdo = {
     juego.load.audio("audicomer", "./audio/comer.mp3");
     juego.load.spritesheet("monito", "img/personaje-uno.png", 74, 148);
     juego.load.spritesheet("monito", "img/personaje-uno.png", 74, 148);
-    juego.load.spritesheet("monito2", "img/personaje-dos.png", 74, 148);
-    juego.load.spritesheet("monito2", "img/personaje-dos.png", 74, 148);
+    juego.load.spritesheet("monito2", "img/personaje-dos.png", 98, 128);
+    juego.load.spritesheet("monito2", "img/personaje-dos.png", 98, 128);
     juego.load.spritesheet("boton", "img/botones-inicio-juego.png", 193, 71);
     juego.load.spritesheet("pausa", "img/pausa.png", 80, 80);
     juego.load.spritesheet("restart", "img/restart.png", 80, 80);
@@ -48,9 +47,12 @@ var PrimerEdo = {
     juego.load.spritesheet("monstruo", "img/cangrejo.png", 595, 608);
     juego.load.image("coco", "./img/coco.png");
     juego.load.image("estrella", "./img/estrella.png");
-    juego.load.image("bala", "./img/elote.png");
+    juego.load.image("bala", "./img/piedra.png");
   },
   create: function () {
+    // Resetear estado del jugador activo al iniciar el nivel
+    jugadorActivo = 1;
+
     fondo = juego.add.tileSprite(0, 0, 2500, 720, "fondo");
     pasto1 = juego.add.tileSprite(0, 520, 400, 200, "pasto1");
     pasto4 = juego.add.tileSprite(500, 320, 400, 200, "pasto1");
@@ -64,13 +66,6 @@ var PrimerEdo = {
     click = juego.add.audio("click");
     music.addMarker("Intro", 0, 3.7, 1, true);
     music.play("Intro");
-    text = juego.add.text(590, 310, "", {
-      font: "bold 32px Arial",
-      fill: "#662a3eff",
-      boundsAlignH: "center",
-      boundsAlignV: "middle",
-    });
-    text.setTextBounds(0, 0, 100, 100);
 
     text2 = juego.add.text(70, 0, "Angel Garcia", {
       font: "bold 32px Arial",
@@ -82,7 +77,7 @@ var PrimerEdo = {
 
     text3 = juego.add.text(590, 20, `Vidas: ${vidas}`, {
       font: "bold 32px Arial",
-      fill: "rgb(255, 255, 255)",
+      fill: "#09f",
       boundsAlignH: "center",
       boundsAlignV: "middle",
     });
@@ -103,6 +98,14 @@ var PrimerEdo = {
       boundsAlignV: "middle",
     });
     text5.setTextBounds(0, 0, 100, 100);
+
+    text6 = juego.add.text(590, 170, "Jugador: 1", {
+      font: "bold 32px Arial",
+      fill: "#00ccffff",
+      boundsAlignH: "center",
+      boundsAlignV: "middle",
+    });
+    text6.setTextBounds(0, 0, 100, 100);
 
     text7 = juego.add.text(70, 620, "Angel Garcia", {
       font: "bold 32px Arial",
@@ -127,23 +130,19 @@ var PrimerEdo = {
       boundsAlignV: "middle",
     });
     text9.setTextBounds(0, 0, 100, 100);
-    //arriba
+
     personaje = juego.add.sprite(0, 0, "monito");
     personaje.animations.add("arriba", [6, 7], 10, true);
-    //personaje.animations.play('arriba');
-    //izquierda
-    // personaje2 = juego.add.sprite(1220, 5, 'monito')
     personaje.animations.add("izquierda", [0, 1], 10, true);
-    // personaje2.animations.play('izquierda');
-    // //abajo
-    // personaje3 = juego.add.sprite(0, 5, 'monito')
     personaje.animations.add("abajo", [4, 5], 10, true);
-    // personaje3.animations.play('abajo');
-
-    // //derecha
-    // personaje4 = juego.add.sprite(0, 580, 'monito')
     personaje.animations.add("derecha", [2, 3], 10, true);
-    // personaje4.animations.play('derecha');
+
+    personaje2 = juego.add.sprite(0, 0, "monito2");
+    personaje2.animations.add("arriba", [3, 4, 5], 10, true);
+    personaje2.animations.add("izquierda", [3, 4, 5], 10, true);
+    personaje2.animations.add("abajo", [0, 1, 2], 10, true);
+    personaje2.animations.add("derecha", [0, 1, 2], 10, true);
+    personaje2.visible = false;
 
     btnsalir = juego.add.button(545, 330, "boton", Myfuncion, this, 0, 1, 2);
 
@@ -180,7 +179,7 @@ var PrimerEdo = {
       100,
       8,
       "restart",
-      Myfuncionrestar,
+      Myfuncionrestart,
       this,
       0,
       1,
@@ -189,11 +188,11 @@ var PrimerEdo = {
     btnpausa.fixedToCamera = true;
     btnrestart.fixedToCamera = true;
     btnsalir.fixedToCamera = true;
-    text.fixedToCamera = true;
     text2.fixedToCamera = true;
     text3.fixedToCamera = true;
     text4.fixedToCamera = true;
     text5.fixedToCamera = true;
+    text6.fixedToCamera = true;
     text7.fixedToCamera = true;
     text8.fixedToCamera = true;
     text9.fixedToCamera = true;
@@ -201,10 +200,11 @@ var PrimerEdo = {
     personaje.inputEnabled = true;
     personaje.input.enableDrag();
 
-    function Myfuncionrestar() {
+    function Myfuncionrestart() {
       vidas = 3;
-      personaje.position.y = -80;
-      personaje.position.x = 0;
+      var sprite = jugadorActivo === 1 ? personaje : personaje2;
+      sprite.position.y = -80;
+      sprite.position.x = 0;
       click.play();
       velocidad = 2;
     }
@@ -292,8 +292,14 @@ var PrimerEdo = {
     izquierda = juego.input.keyboard.addKey(Phaser.Keyboard.A);
     derecha = juego.input.keyboard.addKey(Phaser.Keyboard.D);
     saltar = juego.input.keyboard.addKey(Phaser.Keyboard.SPACEBAR);
+
     juego.physics.enable(personaje);
     personaje.body.gravity.y = 600;
+
+    juego.physics.enable(personaje2);
+    personaje2.body.gravity.y = 600;
+    personaje2.body.enable = false;
+
     juego.physics.enable(pasto2);
     juego.physics.enable(pasto3);
     juego.physics.enable(pasto5);
@@ -334,8 +340,30 @@ var PrimerEdo = {
       monstruo3.destroy();
       kills += 1;
     };
+
+    this.cambiarPersonaje = function () {
+      personaje.visible = false;
+      personaje.body.enable = false;
+      personaje.position.x = -200;
+
+      jugadorActivo = 2;
+      personaje2.visible = true;
+      personaje2.body.enable = true;
+      personaje2.position.x = 0;
+      personaje2.position.y = 0;
+
+      vidas = 3;
+      velocidad = 2;
+
+      juego.camera.follow(personaje2);
+      arma.trackSprite(personaje2, 49, 64, false);
+
+      juego.camera.flash(0xff4444, 500);
+    };
   },
   update: function () {
+    var spriteActivo = jugadorActivo === 1 ? personaje : personaje2;
+
     monstruo.position.x += 2;
     if (monstruo.position.x > 1280) {
       monstruo.position.x = -250;
@@ -347,91 +375,87 @@ var PrimerEdo = {
     }
 
     fondo.tilePosition.x -= 1;
-    // personaje4.position.x += 1;
-    //personaje.position.y -= 1;
-    // personaje2.position.x -= 1;
-    // personaje3.position.y += 1;
-    // if (personaje4.position.x == 1280) {
-    //     personaje4.position.x = 1;
-    // }
-    // if (personaje2.position.x == 0) {
-    //     personaje2.position.x = 1280;
-    // }
-    // if (personaje.position.y == 0) {
-    //     personaje.position.y = 720;
-    // }
-    if (personaje.position.y > 720) {
-      personaje.position.y = -80;
+
+    if (spriteActivo.position.y > 720) {
+      spriteActivo.position.y = -80;
       vidas -= 1;
     }
+
     text3.setText("Vidas:" + vidas);
     text4.setText("Monedas:" + monedas);
     text5.setText("Kills:" + kills);
+    text6.setText("Jugador: " + jugadorActivo);
+
     if (vidas < 0) {
-      juego.state.add("GameOver", GameOverEdo);
-      juego.state.start("GameOver");
+      if (jugadorActivo === 1) {
+        this.cambiarPersonaje();
+      } else {
+        juego.state.add("GameOver", GameOverEdo);
+        juego.state.start("GameOver");
+      }
     }
 
     if (arriba.isDown) {
-      personaje.position.y -= velocidad;
-      personaje.animations.play("arriba");
+      spriteActivo.position.y -= velocidad;
+      spriteActivo.animations.play("arriba");
       arma.fireAngle = 270;
     }
     if (abajo.isDown) {
-      personaje.position.y += velocidad;
-      personaje.animations.play("abajo");
+      spriteActivo.position.y += velocidad;
+      spriteActivo.animations.play("abajo");
       arma.fireAngle = 90;
     }
     if (izquierda.isDown) {
-      personaje.position.x -= velocidad;
-      personaje.animations.play("izquierda");
+      spriteActivo.position.x -= velocidad;
+      spriteActivo.animations.play("izquierda");
       arma.fireAngle = 180;
     }
     if (derecha.isDown) {
-      personaje.position.x += velocidad;
-      personaje.animations.play("derecha");
+      spriteActivo.position.x += velocidad;
+      spriteActivo.animations.play("derecha");
       arma.fireAngle = 0;
     }
     if (saltar.isDown) {
-      personaje.position.y -= 20;
+      spriteActivo.position.y -= 20;
     }
 
-    juego.physics.arcade.collide(personaje, pasto2);
-    juego.physics.arcade.collide(personaje, pasto5);
-    juego.physics.arcade.collide(personaje, pasto8);
-    juego.physics.arcade.collide(personaje, pasto11);
-    juego.physics.arcade.collide(personaje, pasto14);
+    juego.physics.arcade.collide(spriteActivo, pasto2);
+    juego.physics.arcade.collide(spriteActivo, pasto5);
+    juego.physics.arcade.collide(spriteActivo, pasto8);
+    juego.physics.arcade.collide(spriteActivo, pasto11);
+    juego.physics.arcade.collide(spriteActivo, pasto14);
 
-    if (juego.physics.arcade.overlap(personaje, coco)) {
+    if (juego.physics.arcade.overlap(spriteActivo, coco)) {
       comer.play();
       coco.destroy();
       vidas += 1;
     }
-    if (juego.physics.arcade.overlap(personaje, manzana2)) {
+    if (juego.physics.arcade.overlap(spriteActivo, manzana2)) {
       comer.play();
       manzana2.destroy();
       vidas += 1;
     }
-    if (juego.physics.arcade.overlap(personaje, moneda1)) {
+
+    if (juego.physics.arcade.overlap(spriteActivo, moneda1)) {
       estrella.play();
       moneda1.destroy();
       monedas += 1;
       velocidad += 3;
     }
-    if (juego.physics.arcade.overlap(personaje, moneda2)) {
+    if (juego.physics.arcade.overlap(spriteActivo, moneda2)) {
       estrella.play();
       moneda2.destroy();
       monedas += 1;
       velocidad += 3;
     }
-    if (juego.physics.arcade.overlap(personaje, moneda3)) {
+    if (juego.physics.arcade.overlap(spriteActivo, moneda3)) {
       estrella.play();
       moneda3.destroy();
       monedas += 1;
       velocidad += 3;
     }
 
-    if (juego.physics.arcade.overlap(personaje, monstruo3)) {
+    if (juego.physics.arcade.overlap(spriteActivo, monstruo3)) {
       monstruo3.destroy();
       matar.play();
       juego.camera.shake(0.05, 500);
@@ -441,10 +465,10 @@ var PrimerEdo = {
         300,
         6,
         function () {
-          if (personaje.tint === 0xffffff) {
-            personaje.tint = 0xffffff;
+          if (spriteActivo.tint === 0xffffff) {
+            spriteActivo.tint = 0xffffff;
           } else {
-            personaje.tint = 0xffffff;
+            spriteActivo.tint = 0xffffff;
           }
         },
         this,
